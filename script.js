@@ -3,6 +3,145 @@
 
   document.documentElement.classList.add('js-ready');
 
+  // 0. Brand Film Player (Autoplay muted, accessible play/pause & mute/unmute, fallback overlay)
+  const filmFrame = document.getElementById('brand-film-frame');
+  const filmVideo = document.getElementById('brand-film-video');
+  const filmPlayOverlay = document.getElementById('brand-film-play-overlay');
+  const filmOverlayLabel = document.getElementById('brand-film-overlay-label');
+  const filmPlayBtn = document.getElementById('brand-film-toggle-play');
+  const filmPlayLabel = document.getElementById('brand-film-play-label');
+  const filmMuteBtn = document.getElementById('brand-film-toggle-mute');
+  const filmMuteLabel = document.getElementById('brand-film-mute-label');
+  const filmProgressFill = document.getElementById('brand-film-progress-fill');
+
+  if (filmFrame && filmVideo && filmPlayBtn && filmMuteBtn) {
+    let autoplayBlocked = false;
+    let hasPlayed = false;
+
+    const syncFilmUI = () => {
+      const isPlaying = !filmVideo.paused && !filmVideo.ended;
+      const isMuted = filmVideo.muted || filmVideo.volume === 0;
+
+      filmFrame.classList.toggle('is-playing', isPlaying);
+      filmFrame.classList.toggle('is-muted', isMuted);
+
+      filmPlayBtn.setAttribute('aria-pressed', String(!isPlaying));
+      if (filmVideo.ended) {
+        filmPlayBtn.setAttribute('aria-label', 'Replay film');
+        if (filmPlayLabel) filmPlayLabel.textContent = 'Replay';
+      } else if (isPlaying) {
+        filmPlayBtn.setAttribute('aria-label', 'Pause film');
+        if (filmPlayLabel) filmPlayLabel.textContent = 'Pause';
+      } else {
+        filmPlayBtn.setAttribute('aria-label', 'Play film');
+        if (filmPlayLabel) filmPlayLabel.textContent = 'Play';
+      }
+
+      filmMuteBtn.setAttribute('aria-pressed', String(isMuted));
+      if (isMuted) {
+        filmMuteBtn.setAttribute('aria-label', 'Unmute narration');
+        if (filmMuteLabel) filmMuteLabel.textContent = 'Unmute Narration';
+      } else {
+        filmMuteBtn.setAttribute('aria-label', 'Mute narration');
+        if (filmMuteLabel) filmMuteLabel.textContent = 'Mute';
+      }
+
+      if (filmPlayOverlay) {
+        const showOverlay = autoplayBlocked || filmVideo.ended || (hasPlayed && filmVideo.paused);
+        filmPlayOverlay.hidden = !showOverlay;
+        if (filmOverlayLabel) {
+          filmOverlayLabel.textContent = filmVideo.ended
+            ? 'Replay BHOOMINI Film'
+            : 'Watch BHOOMINI Film';
+        }
+        filmPlayOverlay.setAttribute(
+          'aria-label',
+          filmVideo.ended ? 'Replay BHOOMINI brand film' : 'Play BHOOMINI brand film'
+        );
+      }
+    };
+
+    const startPlayback = () => {
+      autoplayBlocked = false;
+      const playPromise = filmVideo.play();
+      if (playPromise && typeof playPromise.then === 'function') {
+        playPromise
+          .then(() => {
+            autoplayBlocked = false;
+            hasPlayed = true;
+            syncFilmUI();
+          })
+          .catch(() => {
+            autoplayBlocked = true;
+            syncFilmUI();
+          });
+      } else {
+        syncFilmUI();
+      }
+    };
+
+    const togglePlay = () => {
+      if (filmVideo.paused || filmVideo.ended) {
+        if (filmVideo.ended) {
+          filmVideo.currentTime = 0;
+        }
+        startPlayback();
+      } else {
+        filmVideo.pause();
+        syncFilmUI();
+      }
+    };
+
+    const toggleMute = () => {
+      const nextMuted = !(filmVideo.muted || filmVideo.volume === 0);
+      filmVideo.muted = nextMuted;
+      if (!nextMuted && filmVideo.volume === 0) {
+        filmVideo.volume = 1;
+      }
+      if (!nextMuted && filmVideo.paused) {
+        if (filmVideo.ended) {
+          filmVideo.currentTime = 0;
+        }
+        startPlayback();
+      } else {
+        syncFilmUI();
+      }
+    };
+
+    filmPlayBtn.addEventListener('click', togglePlay);
+    filmMuteBtn.addEventListener('click', toggleMute);
+    filmVideo.addEventListener('click', togglePlay);
+    if (filmPlayOverlay) {
+      filmPlayOverlay.addEventListener('click', togglePlay);
+    }
+
+    filmVideo.addEventListener('play', () => {
+      autoplayBlocked = false;
+      hasPlayed = true;
+      syncFilmUI();
+    });
+    filmVideo.addEventListener('pause', syncFilmUI);
+    filmVideo.addEventListener('ended', () => {
+      if (filmProgressFill) filmProgressFill.style.width = '100%';
+      syncFilmUI();
+    });
+    filmVideo.addEventListener('volumechange', syncFilmUI);
+    filmVideo.addEventListener('timeupdate', () => {
+      if (!filmProgressFill || !filmVideo.duration) return;
+      const pct = Math.min(100, Math.max(0, (filmVideo.currentTime / filmVideo.duration) * 100));
+      filmProgressFill.style.width = `${pct.toFixed(2)}%`;
+    });
+
+    // Enforce muted inline state for reliable browser autoplay
+    filmVideo.muted = true;
+    filmVideo.defaultMuted = true;
+    filmVideo.playsInline = true;
+    filmVideo.loop = false;
+
+    syncFilmUI();
+    startPlayback();
+  }
+
   const menuToggle = document.querySelector('.menu-toggle');
   const mobileNav = document.getElementById('mobile-nav');
   const mobileLinks = document.querySelectorAll('.mobile-nav-link');

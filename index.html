@@ -110,6 +110,81 @@
   </header>
 
   <main id="main-content">
+    <!-- BRAND FILM: OFFICIAL NARRATED FILM -->
+    <section id="brand-film" class="brand-film-section" aria-label="Official BHOOMINI narrated brand film">
+      <div class="brand-film-frame" id="brand-film-frame">
+        <video
+          id="brand-film-video"
+          class="brand-film-video"
+          src="assets/bhoomini-brand-film.mp4"
+          poster="assets/bhoomini-brand-film-poster.jpg"
+          width="1920"
+          height="1080"
+          autoplay
+          muted
+          playsinline
+          preload="metadata"
+          aria-label="Official BHOOMINI narrated brand film"
+        ></video>
+
+        <button
+          type="button"
+          class="brand-film-play-overlay"
+          id="brand-film-play-overlay"
+          aria-label="Play BHOOMINI brand film"
+          hidden
+        >
+          <span class="play-overlay-circle" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8 5.5v13l10.5-6.5L8 5.5Z"/>
+            </svg>
+          </span>
+          <span class="play-overlay-text" id="brand-film-overlay-label">Watch BHOOMINI Film</span>
+        </button>
+
+        <div class="brand-film-controls" role="group" aria-label="Brand film playback controls">
+          <button
+            type="button"
+            class="film-ctrl-btn"
+            id="brand-film-toggle-play"
+            aria-label="Pause film"
+            aria-pressed="false"
+          >
+            <svg class="film-ctrl-icon icon-play" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path d="M6.25 4.5v11l9-5.5-9-5.5Z"/>
+            </svg>
+            <svg class="film-ctrl-icon icon-pause" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <rect x="5.5" y="4.5" width="3.2" height="11" rx="0.8"/>
+              <rect x="11.3" y="4.5" width="3.2" height="11" rx="0.8"/>
+            </svg>
+            <span class="film-ctrl-label" id="brand-film-play-label">Pause</span>
+          </button>
+
+          <button
+            type="button"
+            class="film-ctrl-btn film-ctrl-audio"
+            id="brand-film-toggle-mute"
+            aria-label="Unmute narration"
+            aria-pressed="true"
+          >
+            <svg class="film-ctrl-icon icon-muted" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M3.5 8.25h2.75l4.25-3.5v10.5l-4.25-3.5H3.5a.75.75 0 0 1-.75-.75V9a.75.75 0 0 1 .75-.75Z" fill="currentColor"/>
+              <path d="m13.5 7.5 4 5m0-5-4 5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+            </svg>
+            <svg class="film-ctrl-icon icon-unmuted" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M3.5 8.25h2.75l4.25-3.5v10.5l-4.25-3.5H3.5a.75.75 0 0 1-.75-.75V9a.75.75 0 0 1 .75-.75Z" fill="currentColor"/>
+              <path d="M13.25 7.25a4 4 0 0 1 0 5.5m2.25-7.75a7.2 7.2 0 0 1 0 10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
+            <span class="film-ctrl-label" id="brand-film-mute-label">Unmute Narration</span>
+          </button>
+        </div>
+
+        <div class="brand-film-progress" aria-hidden="true">
+          <div class="brand-film-progress-fill" id="brand-film-progress-fill"></div>
+        </div>
+      </div>
+    </section>
+
     <!-- SECTION 1: HERO / CLIMATE-FINANCED AGRITECH THESIS -->
     <section id="hero" class="section section-primary hero-section" aria-labelledby="hero-heading">
       <div class="container">
